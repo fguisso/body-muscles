@@ -184,6 +184,35 @@
               </div>
             </div>
 
+            <!-- Muscle style (art theme) -->
+            <div class="card">
+              <div
+                style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-muted); font-weight: 600; margin-bottom: 0.5rem"
+              >
+                Muscle Style
+              </div>
+              <div class="view-toggle" id="artThemeToggle">
+                <button class="active" data-art-theme="classic">Classic</button>
+                <button data-art-theme="react-highlighter">RMH</button>
+                <button data-art-theme="wger">wger</button>
+              </div>
+              <p
+                id="artThemeCredit"
+                style="display: none; font-size: 0.72rem; color: var(--fg-muted); margin: 0.5rem 0 0"
+              ></p>
+              <div style="margin-top: 0.6rem">
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--fg-muted); margin-bottom: 0.2rem">
+                  <span>Outline width</span>
+                  <span id="borderWidthVal">1.0&times;</span>
+                </div>
+                <input type="range" id="borderWidthSlider" min="0" max="3" step="0.25" value="1" style="width: 100%; accent-color: var(--accent)" />
+              </div>
+              <details id="artThemeDetails" style="margin-top: 0.6rem">
+                <summary style="cursor: pointer; font-size: 0.72rem; color: var(--fg-muted)">Theme details</summary>
+                <div id="artThemeDetailsBody" style="margin-top: 0.5rem"></div>
+              </details>
+            </div>
+
             <!-- Selected info -->
             <div class="card" id="selectedCard">
               <div
@@ -672,9 +701,9 @@ function BodyMap() {
         pre.appendChild(btn);
       });
     </script>
-    <!-- Option A: Switch the docs to use the CDN version (simplest — no build step needed) -->
-
-    <script src="https://unpkg.com/body-muscles/dist/umd/body-muscles.umd.js"></script>
+    <!-- Local build (run `npm run build && npm run docs:build`). Swap to the CDN
+         (https://unpkg.com/body-muscles/dist/umd/body-muscles.umd.js) once published. -->
+    <script src="lib/body-muscles.umd.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
