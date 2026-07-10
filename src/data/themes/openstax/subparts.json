@@ -1,0 +1,33 @@
+{
+  "triceps": {
+    "cabeca-lateral": [
+      "p150"
+    ],
+    "cabeca-longa": [
+      "p151"
+    ],
+    "cabeca-medial": [
+      "p166"
+    ],
+    "porcao-frontal-indefinida": [
+      "p080"
+    ]
+  },
+  "antebraco": {
+    "braquiorradial-provavel": [
+      "p084"
+    ],
+    "extensor-radial-carpo-ou-massa-lateral-provavel": [
+      "p083",
+      "p082"
+    ],
+    "extensores-flexores-centrais-indefinidos": [
+      "p077",
+      "p076",
+      "p075"
+    ],
+    "tendao-ou-musculo-distal-indefinido": [
+      "p073"
+    ]
+  }
+}

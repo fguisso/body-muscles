@@ -1,0 +1,36 @@
+OpenStax theme, attribution & licensing
+=======================================
+
+The muscle art in this directory (front.ts, back.ts, source.svg) is NOT covered
+by the project's Apache-2.0 license. It is licensed under:
+
+    Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+    https://creativecommons.org/licenses/by-sa/4.0/
+
+Provenance
+----------
+- Original artwork: "File:Muscles_front_and_back.svg" by OpenStax & Tomáš Kebert
+  & umimeto.org, via Wikimedia Commons (CC BY-SA 4.0).
+    https://commons.wikimedia.org/wiki/File:Muscles_front_and_back.svg
+
+Modifications
+-------------
+The SVG was grouped/annotated (data-muscle-group), then the nested Inkscape
+group transforms (including mirror matrices) were flattened to absolute path
+data, split into front/back views, and transcribed into TypeScript (see
+scripts/extract-openstax.js). Muscle groups are mapped onto this library's
+canonical muscle vocabulary. The path geometry itself was not redrawn.
+
+Your obligations (CC BY-SA 4.0)
+-------------------------------
+If you redistribute this theme or a derivative:
+  1. Attribute "OpenStax & Tomáš Kebert & umimeto.org / Wikimedia Commons
+     (CC BY-SA 4.0)" and link the license.
+  2. Indicate that changes were made.
+  3. License your adaptations of this art under CC BY-SA 4.0 (or a compatible
+     later license). This obligation is irrevocable and cannot be relicensed;
+     it stays with the art regardless of the rest of the project.
+
+This is why the OpenStax theme ships as an opt-in subpath
+(body-muscles/themes/openstax) and is excluded from the permissively-licensed
+core bundle.
