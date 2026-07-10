@@ -1,8 +1,26 @@
-import { filterMuscles, getMuscleColor } from "./utils";
-import { ViewSide, MuscleId, BodyState } from "./types";
-import type { MuscleDef } from "./data";
+import { getMuscleColor } from "./utils";
+import { ViewSide, MuscleId, BodyState, BodyPartState } from "./types";
+import { DEFAULT_THEME } from "./data/themes";
+import type { BodyTheme, ThemeShape, ThemeView } from "./data/themes";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+
+/**
+ * Muscle outline (border) configuration. Any omitted field falls back to the
+ * active theme's tuning. Pass `false` (or `{ show: false }`) to hide outlines.
+ */
+export interface BorderConfig {
+  /** Whether to draw muscle outlines (default: true). */
+  show?: boolean;
+  /** Outline color for idle muscles. */
+  color?: string;
+  /** Outline color for selected muscles. */
+  selectedColor?: string;
+  /** Outline width for idle muscles. */
+  width?: number;
+  /** Outline width for selected muscles. */
+  selectedWidth?: number;
+}
 
 /**
  * Configuration options for the BodyChart
@@ -12,8 +30,19 @@ export interface BodyChartOptions {
   view: ViewSide;
   /** State mapping for all body parts with intensity and selection */
   bodyState: BodyState;
-  /** Callback fired when a muscle is clicked */
-  onMuscleClick?: (id: MuscleId, name: string) => void;
+  /** Visual theme (base body + muscle art). Defaults to the classic theme. */
+  theme?: BodyTheme;
+  /**
+   * Muscle outline (border) configuration. `true` (default) uses the theme's
+   * border; `false` hides it; an object overrides color/width per state.
+   */
+  border?: boolean | BorderConfig;
+  /**
+   * Callback fired when a muscle is clicked. `covers` lists the canonical
+   * muscle ids the clicked shape represents (for coarse themes a single shape
+   * may cover several canonical ids, e.g. left + right).
+   */
+  onMuscleClick?: (id: MuscleId, name: string, covers: MuscleId[]) => void;
   /** Callback fired when a muscle hover state changes */
   onMuscleHover?: (id: MuscleId | null) => void;
   /** Optional className for the container element */
@@ -30,6 +59,8 @@ type ResolvedOptions = Required<BodyChartOptions>;
 
 function resolveOptions(options: BodyChartOptions): ResolvedOptions {
   return {
+    theme: DEFAULT_THEME,
+    border: true,
     className: "",
     ariaLabel: "",
     showViewLabel: false,
@@ -41,11 +72,11 @@ function resolveOptions(options: BodyChartOptions): ResolvedOptions {
 }
 
 /**
- * BodyChart — Framework-agnostic interactive SVG body map
+ * BodyChart, Framework-agnostic interactive SVG body map
  *
- * Renders a detailed human body with 70+ clickable muscle regions into any DOM element.
- * Supports dual views (anterior/posterior), intensity visualization (0-10 scale),
- * and interactive selection states with visual feedback.
+ * Renders a detailed human body with clickable muscle regions into any DOM
+ * element. Supports dual views (anterior/posterior), intensity visualization
+ * (0-10 scale), interactive selection states, and swappable visual themes.
  *
  * @example
  * ```ts
@@ -58,8 +89,9 @@ function resolveOptions(options: BodyChartOptions): ResolvedOptions {
  * // Update state
  * chart.update({ bodyState: newState });
  *
- * // Switch view
+ * // Switch view or theme
  * chart.update({ view: ViewSide.BACK });
+ * chart.update({ theme: REACT_HIGHLIGHTER_THEME });
  *
  * // Cleanup
  * chart.destroy();
@@ -68,12 +100,12 @@ function resolveOptions(options: BodyChartOptions): ResolvedOptions {
 export class BodyChart {
   private container: HTMLElement;
   private options: ResolvedOptions;
-  private hoveredMuscle: MuscleId | null = null;
+  private hoveredMuscle: string | null = null;
   private wrapperEl: HTMLDivElement | null = null;
   private svgEl: SVGSVGElement | null = null;
   private labelEl: HTMLDivElement | null = null;
   private musclePaths: Map<string, SVGPathElement> = new Map();
-  private muscleData: MuscleDef[] = [];
+  private shapeById: Map<string, ThemeShape> = new Map();
   private eventCleanup: (() => void)[] = [];
 
   constructor(container: HTMLElement, options: BodyChartOptions) {
@@ -84,13 +116,14 @@ export class BodyChart {
 
   /**
    * Update chart options. Partial updates are merged with current options.
-   * Changing `view` triggers a full re-render; other changes update in-place.
+   * Changing `view` or `theme` triggers a full re-render; other changes update in-place.
    */
   update(options: Partial<BodyChartOptions>): void {
     const viewChanged = options.view !== undefined && options.view !== this.options.view;
+    const themeChanged = options.theme !== undefined && options.theme !== this.options.theme;
     Object.assign(this.options, options);
 
-    if (viewChanged) {
+    if (viewChanged || themeChanged) {
       this.destroy();
       this.build();
     } else {
@@ -105,7 +138,7 @@ export class BodyChart {
     for (const fn of this.eventCleanup) fn();
     this.eventCleanup = [];
     this.musclePaths.clear();
-    this.muscleData = [];
+    this.shapeById.clear();
 
     if (this.wrapperEl && this.container.contains(this.wrapperEl)) {
       this.container.removeChild(this.wrapperEl);
@@ -117,10 +150,15 @@ export class BodyChart {
 
   // ── Build ────────────────────────────────────────────────
 
+  private get themeView(): ThemeView {
+    const { view, theme } = this.options;
+    return view === ViewSide.FRONT ? theme.front : theme.back;
+  }
+
   private build(): void {
-    const { view, className, ariaLabel, showViewLabel, enableTransitions } = this.options;
-    this.muscleData = filterMuscles(view);
-    const viewBox = view === ViewSide.FRONT ? "0 0 35 93" : "37 0 35 93";
+    const { view, theme, className, ariaLabel, showViewLabel, enableTransitions } = this.options;
+    const themeView = this.themeView;
+    const tuning = theme.tuning;
 
     // Wrapper
     this.wrapperEl = document.createElement("div");
@@ -139,7 +177,7 @@ export class BodyChart {
 
     // SVG
     this.svgEl = document.createElementNS(SVG_NS, "svg");
-    this.svgEl.setAttribute("viewBox", viewBox);
+    this.svgEl.setAttribute("viewBox", themeView.viewBox);
     this.svgEl.classList.add("body-chart-svg");
     this.svgEl.setAttribute("aria-hidden", "true");
     setStyles(this.svgEl as unknown as HTMLElement, {
@@ -151,29 +189,38 @@ export class BodyChart {
       ...(enableTransitions ? { transition: "all 200ms ease-out" } : {}),
     });
 
-    // Defs (SVG filters)
+    // Defs (SVG filters, tuned to this theme's coordinate scale)
     this.svgEl.appendChild(this.buildDefs());
 
-    // Background silhouette layer
+    // Background layer: explicit base-body art if the theme provides it,
+    // otherwise synthesize a silhouette from the muscle shapes (classic behavior).
     const bgGroup = document.createElementNS(SVG_NS, "g");
     bgGroup.classList.add("body-chart-background");
     bgGroup.setAttribute("aria-hidden", "true");
-    (bgGroup as unknown as HTMLElement).style.opacity = "0.1";
+    (bgGroup as unknown as HTMLElement).style.opacity = String(tuning.backgroundOpacity);
     (bgGroup as unknown as HTMLElement).style.pointerEvents = "none";
 
-    for (const m of this.muscleData) {
+    const backgroundPaths = themeView.background ?? themeView.shapes.map((s) => s.path);
+    for (const entry of backgroundPaths) {
       const p = document.createElementNS(SVG_NS, "path");
-      p.setAttribute("d", m.path);
-      p.setAttribute("fill", "#cbd5e1");
+      if (typeof entry === "string") {
+        p.setAttribute("d", entry);
+        p.setAttribute("fill", "#cbd5e1");
+      } else {
+        p.setAttribute("d", entry.d);
+        p.setAttribute("fill", entry.fill ?? "#cbd5e1");
+        if (entry.transform) p.setAttribute("transform", entry.transform);
+      }
       bgGroup.appendChild(p);
     }
     this.svgEl.appendChild(bgGroup);
 
-    // Interactive muscle paths
-    for (const muscle of this.muscleData) {
-      const path = this.buildMusclePath(muscle);
+    // Interactive muscle shapes
+    for (const shape of themeView.shapes) {
+      const path = this.buildMusclePath(shape);
       this.svgEl.appendChild(path);
-      this.musclePaths.set(muscle.id, path);
+      this.musclePaths.set(shape.id, path);
+      this.shapeById.set(shape.id, shape);
     }
 
     this.wrapperEl.appendChild(this.svgEl);
@@ -189,13 +236,14 @@ export class BodyChart {
   }
 
   private buildDefs(): SVGDefsElement {
+    const { tuning } = this.options.theme;
     const defs = document.createElementNS(SVG_NS, "defs");
 
     // Glow filter
     const glow = document.createElementNS(SVG_NS, "filter");
     glow.setAttribute("id", "glow");
     const blur = document.createElementNS(SVG_NS, "feGaussianBlur");
-    blur.setAttribute("stdDeviation", "0.4");
+    blur.setAttribute("stdDeviation", String(tuning.glowStdDeviation));
     blur.setAttribute("result", "coloredBlur");
     const merge = document.createElementNS(SVG_NS, "feMerge");
     const mn1 = document.createElementNS(SVG_NS, "feMergeNode");
@@ -213,8 +261,8 @@ export class BodyChart {
     shadow.setAttribute("id", "shadow");
     const ds = document.createElementNS(SVG_NS, "feDropShadow");
     ds.setAttribute("dx", "0");
-    ds.setAttribute("dy", "0.2");
-    ds.setAttribute("stdDeviation", "0.3");
+    ds.setAttribute("dy", String(tuning.shadowDy));
+    ds.setAttribute("stdDeviation", String(tuning.shadowStdDeviation));
     ds.setAttribute("flood-opacity", "0.3");
     shadow.appendChild(ds);
     defs.appendChild(shadow);
@@ -222,22 +270,23 @@ export class BodyChart {
     return defs;
   }
 
-  private buildMusclePath(muscle: MuscleDef): SVGPathElement {
+  private buildMusclePath(shape: ThemeShape): SVGPathElement {
     const path = document.createElementNS(SVG_NS, "path");
-    path.setAttribute("d", muscle.path);
+    path.setAttribute("d", shape.path);
+    if (shape.transform) path.setAttribute("transform", shape.transform);
     path.classList.add("body-chart-muscle");
     path.setAttribute("role", "button");
     path.setAttribute("tabindex", "0");
 
     const title = document.createElementNS(SVG_NS, "title");
-    title.textContent = muscle.name;
+    title.textContent = shape.name;
     path.appendChild(title);
 
     // Event listeners
     const onEnter = () => {
-      this.hoveredMuscle = muscle.id;
-      this.options.onMuscleHover(muscle.id);
-      this.refreshPath(muscle.id);
+      this.hoveredMuscle = shape.id;
+      this.options.onMuscleHover(shape.id);
+      this.refreshPath(shape.id);
     };
     const onLeave = () => {
       const prev = this.hoveredMuscle;
@@ -246,12 +295,12 @@ export class BodyChart {
       if (prev) this.refreshPath(prev);
     };
     const onClick = () => {
-      this.options.onMuscleClick(muscle.id, muscle.name);
+      this.options.onMuscleClick(shape.id, shape.name, shape.covers);
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        this.options.onMuscleClick(muscle.id, muscle.name);
+        this.options.onMuscleClick(shape.id, shape.name, shape.covers);
       }
     };
 
@@ -272,29 +321,62 @@ export class BodyChart {
 
   // ── State refresh ────────────────────────────────────────
 
+  /**
+   * Aggregate the body state across all canonical ids a shape covers:
+   * intensity = max, selected = any. This lets a coarse theme's single shape
+   * reflect state stored under the fine-grained canonical vocabulary.
+   */
+  private aggregateState(shape: ThemeShape): BodyPartState {
+    let intensity = 0;
+    let selected = false;
+    for (const cid of shape.covers) {
+      const s = this.options.bodyState[cid];
+      if (!s) continue;
+      if (s.intensity > intensity) intensity = s.intensity;
+      if (s.selected) selected = true;
+    }
+    return { intensity, selected };
+  }
+
+  /** Resolve the effective border settings, merging option overrides over theme tuning. */
+  private resolveBorder(): Required<BorderConfig> {
+    const { tuning } = this.options.theme;
+    const b = this.options.border;
+    const cfg: BorderConfig = b === false ? { show: false } : b === true || b === undefined ? {} : b;
+    return {
+      show: cfg.show !== false,
+      color: cfg.color ?? tuning.borderColor,
+      selectedColor: cfg.selectedColor ?? tuning.selectedBorderColor,
+      width: cfg.width ?? tuning.strokeWidth,
+      selectedWidth: cfg.selectedWidth ?? tuning.selectedStrokeWidth,
+    };
+  }
+
   private refreshAllPaths(): void {
     for (const id of this.musclePaths.keys()) {
       this.refreshPath(id);
     }
   }
 
-  private refreshPath(muscleId: string): void {
-    const path = this.musclePaths.get(muscleId);
-    if (!path) return;
+  private refreshPath(shapeId: string): void {
+    const path = this.musclePaths.get(shapeId);
+    const shape = this.shapeById.get(shapeId);
+    if (!path || !shape) return;
 
-    const state = this.options.bodyState[muscleId] || { intensity: 0, selected: false };
-    const isSelected = state.selected || false;
-    const isHovered = this.hoveredMuscle === muscleId;
-    const fill = getMuscleColor(state, isHovered);
+    const { palette } = this.options.theme;
+    const state = this.aggregateState(shape);
+    const isSelected = state.selected;
+    const isHovered = this.hoveredMuscle === shapeId;
+    const fill = getMuscleColor(state, isHovered, palette);
     const opacity = state.intensity === 0 && !isSelected ? 0.6 : 1;
-    const muscle = this.muscleData.find((m) => m.id === muscleId);
+    const border = this.resolveBorder();
 
     path.setAttribute("fill", fill);
-    path.setAttribute("stroke", isSelected ? "#ffffff" : "#1e293b");
-    path.setAttribute("stroke-width", isSelected ? "0.3" : "0.1");
+    path.setAttribute("stroke", border.show ? (isSelected ? border.selectedColor : border.color) : "none");
+    path.setAttribute("stroke-width", String(border.show ? (isSelected ? border.selectedWidth : border.width) : 0));
     path.setAttribute(
       "aria-label",
-      `${muscle?.name || muscleId}${isSelected ? " (selected)" : ""}${state.intensity > 0 ? ` - intensity ${state.intensity}` : ""}`,
+      `${shape.name}${isSelected ? " (selected)" : ""}${state.intensity > 0 ? ` - intensity ${state.intensity}` : ""}`,
     );
 
     path.style.fillOpacity = String(opacity);
