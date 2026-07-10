@@ -96,11 +96,17 @@ function computeBorder() {
   return { width: t.strokeWidth * borderMult, selectedWidth: t.selectedStrokeWidth * borderMult };
 }
 
-const WGER_BUNDLE = "lib/body-muscles-wger.umd.js";
+// Opt-in themes (CC BY-SA art) live in separate showcase bundles, loaded lazily
+// only when the user picks them (the core bundle stays permissively licensed).
+const OPT_IN = {
+  wger: { bundle: "lib/body-muscles-wger.umd.js", global: "WGER_THEME" },
+  openstax: { bundle: "lib/body-muscles-openstax.umd.js", global: "OPENSTAX_THEME" },
+};
 const ART_CREDIT = {
   classic: "",
   "react-highlighter": "Art: soroojshehryar, react-muscle-highlighter (MIT).",
   wger: "Art: Termininja / Wikimedia Commons (CC BY-SA 3.0), via wger (AGPL-3.0).",
+  openstax: "Art: OpenStax & Tomáš Kebert & umimeto.org / Wikimedia Commons (CC BY-SA 4.0).",
 };
 
 function setArtCredit(id) {
@@ -114,6 +120,7 @@ const ART_NOTE = {
   classic: "Fine-grained regions, split left/right and upper/lower.",
   "react-highlighter": "Coarse per-muscle regions with detailed body art (MIT).",
   wger: "wger models 15 muscle groups (all included), over a shaded anatomical base. Opt-in (CC BY-SA 3.0).",
+  openstax: "Coarse muscle groups over a detailed anatomical base (front + back figures). Opt-in (CC BY-SA 4.0).",
 };
 
 const ART_SOURCE = {
@@ -123,6 +130,10 @@ const ART_SOURCE = {
     url: "https://github.com/soroojshehryar/react-muscle-highlighter",
   },
   wger: { label: "Termininja / Wikimedia, via wger", url: "https://github.com/wger-project/wger" },
+  openstax: {
+    label: "OpenStax & Tomáš Kebert & umimeto.org / Wikimedia",
+    url: "https://commons.wikimedia.org/wiki/File:Muscles_front_and_back.svg",
+  },
 };
 
 const TIPS = {
@@ -211,12 +222,13 @@ function renderThemeDetails(id, theme) {
     detailRow("Coordinate space", `<code>${theme.front.viewBox}</code>`, TIPS.coords);
 }
 
-function loadWgerTheme() {
-  if (window.BodyMuscles.WGER_THEME) return Promise.resolve(window.BodyMuscles.WGER_THEME);
+function loadOptInTheme(id) {
+  const cfg = OPT_IN[id];
+  if (window.BodyMuscles[cfg.global]) return Promise.resolve(window.BodyMuscles[cfg.global]);
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
-    s.src = WGER_BUNDLE;
-    s.onload = () => resolve(window.BodyMuscles.WGER_THEME);
+    s.src = cfg.bundle;
+    s.onload = () => resolve(window.BodyMuscles[cfg.global]);
     s.onerror = reject;
     document.head.appendChild(s);
   });
@@ -225,7 +237,7 @@ function loadWgerTheme() {
 async function selectArtTheme(id, btn) {
   document.querySelectorAll("#artThemeToggle button").forEach((b) => b.classList.remove("active"));
   btn.classList.add("active");
-  currentArtTheme = id === "wger" ? await loadWgerTheme() : THEMES[id];
+  currentArtTheme = OPT_IN[id] ? await loadOptInTheme(id) : THEMES[id];
   coveredIds = themeCoveredIds(currentArtTheme);
   setArtCredit(id);
   renderThemeDetails(id, currentArtTheme);

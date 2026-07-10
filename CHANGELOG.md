@@ -5,6 +5,21 @@ Breaking API changes bump MAJOR, backward-compatible features bump MINOR, and
 fixes bump PATCH. The public API is the package entry (`body-muscles`) and its
 subpath exports (e.g. `body-muscles/themes/wger`).
 
+## 1.2.0 (2026-07-10)
+
+### Features
+
+- New opt-in `openstax` theme via the `body-muscles/themes/openstax` subpath
+  export. A detailed anatomical body (front + back figures, ~15 coarse muscle
+  groups mapped onto the canonical vocabulary), extracted from Wikimedia Commons
+  "File:Muscles_front_and_back.svg" by OpenStax & Tomáš Kebert & umimeto.org. Its
+  art is CC BY-SA 4.0, so it is excluded from the permissively-licensed core
+  bundle. See src/data/themes/openstax/NOTICE.
+
+### Notes
+
+- Fully backward compatible; the core bundle and its exports are unchanged.
+
 ## 1.1.0 (2026-07-09)
 
 ### Features

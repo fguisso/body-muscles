@@ -209,6 +209,22 @@ share-alike). This obligation stays with the art and cannot be relicensed. It is
 excluded from the core bundle so the default install stays permissively
 licensed. See [`src/data/themes/wger/NOTICE`](src/data/themes/wger/NOTICE).
 
+### Opt-in: the `openstax` theme (CC BY-SA 4.0)
+
+A detailed anatomical theme built from Wikimedia Commons'
+[`File:Muscles_front_and_back.svg`][openstax] is available as a **separate opt-in
+import**, because its art is **CC BY-SA 4.0** (share-alike):
+
+```typescript
+import { OPENSTAX_THEME } from "body-muscles/themes/openstax";
+```
+
+⚠️ **Using or redistributing the `openstax` theme carries CC BY-SA 4.0
+obligations** (attribute "OpenStax & Tomáš Kebert & umimeto.org / Wikimedia
+Commons", note changes, keep adaptations share-alike). It is excluded from the
+core bundle so the default install stays permissively licensed. See
+[`src/data/themes/openstax/NOTICE`](src/data/themes/openstax/NOTICE).
+
 ### Authoring / regenerating theme art
 
 The third-party themes are generated once from upstream sources into committed
@@ -217,10 +233,12 @@ TypeScript (the library never fetches at runtime):
 ```bash
 node scripts/extract-react-highlighter.js
 node scripts/extract-wger.js
+node scripts/extract-openstax.js
 ```
 
 [rmh]: https://github.com/soroojshehryar/react-muscle-highlighter
 [wger]: https://github.com/wger-project/wger
+[openstax]: https://commons.wikimedia.org/wiki/File:Muscles_front_and_back.svg
 
 ## Framework Examples
 

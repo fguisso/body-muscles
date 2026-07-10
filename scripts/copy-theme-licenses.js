@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const themes = ["react-highlighter", "wger"];
+const themes = ["react-highlighter", "wger", "openstax"];
 
 for (const theme of themes) {
   const srcDir = path.join(root, "src", "data", "themes", theme);

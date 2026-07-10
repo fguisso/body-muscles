@@ -15,19 +15,26 @@ fs.mkdirSync(libDir, { recursive: true });
 // Core bundle (must be built first: `npm run build`)
 fs.copyFileSync(path.join(root, "dist", "umd", "body-muscles.umd.js"), path.join(libDir, "body-muscles.umd.js"));
 
-// wger showcase bundle, bundled straight from source so the core stays clean.
-esbuild.buildSync({
-  stdin: {
-    contents:
-      `export * from ${JSON.stringify(path.join(root, "src", "index.ts"))};\n` +
-      `export { WGER_THEME } from ${JSON.stringify(path.join(root, "src", "themes", "wger.ts"))};`,
-    resolveDir: root,
-    loader: "ts",
-  },
-  bundle: true,
-  format: "iife",
-  globalName: "BodyMuscles",
-  outfile: path.join(libDir, "body-muscles-wger.umd.js"),
-});
+// Opt-in theme showcase bundles (CC BY-SA art), bundled straight from source so
+// the core stays clean. The demo loads these lazily only when picked.
+const optInBundles = [
+  { name: "wger", theme: "WGER_THEME", entry: "wger.ts" },
+  { name: "openstax", theme: "OPENSTAX_THEME", entry: "openstax.ts" },
+];
+for (const b of optInBundles) {
+  esbuild.buildSync({
+    stdin: {
+      contents:
+        `export * from ${JSON.stringify(path.join(root, "src", "index.ts"))};\n` +
+        `export { ${b.theme} } from ${JSON.stringify(path.join(root, "src", "themes", b.entry))};`,
+      resolveDir: root,
+      loader: "ts",
+    },
+    bundle: true,
+    format: "iife",
+    globalName: "BodyMuscles",
+    outfile: path.join(libDir, `body-muscles-${b.name}.umd.js`),
+  });
+}
 
-console.log("docs/lib ready (core + wger showcase bundle)");
+console.log("docs/lib ready (core + wger + openstax showcase bundles)");

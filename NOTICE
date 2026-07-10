@@ -23,3 +23,11 @@ Apache-2.0; the theme art is governed by the licenses below.
    License: CC BY-SA 3.0 (art), share-alike, irrevocable, cannot be
             relicensed. See src/data/themes/wger/LICENSE and
             src/data/themes/wger/NOTICE for attribution and obligations.
+
+3. openstax theme (OPT-IN, not part of the core bundle)
+   Import: body-muscles/themes/openstax
+   Art:     "Muscles_front_and_back.svg" by OpenStax & Tomáš Kebert &
+            umimeto.org / Wikimedia Commons.
+   License: CC BY-SA 4.0 (art), share-alike, irrevocable, cannot be
+            relicensed. See src/data/themes/openstax/LICENSE and
+            src/data/themes/openstax/NOTICE for attribution and obligations.
