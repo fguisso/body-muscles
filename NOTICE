@@ -3,3 +3,23 @@ Copyright 2024 Ivan Vulović
 
 This product includes software developed by Ivan Vulović.
 https://github.com/vulovix/body-muscles
+
+------------------------------------------------------------------------
+Third-party theme art
+------------------------------------------------------------------------
+
+This project ships alternative visual "themes" whose art originates from
+third parties under their own licenses. The core library code remains
+Apache-2.0; the theme art is governed by the licenses below.
+
+1. react-highlighter theme (bundled)
+   Source: soroojshehryar/react-muscle-highlighter
+   License: MIT, see src/data/themes/react-highlighter/LICENSE
+
+2. wger theme (OPT-IN, not part of the core bundle)
+   Import: body-muscles/themes/wger
+   Art:     "Muscular_system.svg" by Termininja / Wikimedia Commons,
+            packaged by the wger project.
+   License: CC BY-SA 3.0 (art), share-alike, irrevocable, cannot be
+            relicensed. See src/data/themes/wger/LICENSE and
+            src/data/themes/wger/NOTICE for attribution and obligations.

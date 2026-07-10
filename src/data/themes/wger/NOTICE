@@ -1,0 +1,39 @@
+wger theme, attribution & licensing
+=====================================
+
+The muscle art in this directory (front.ts, back.ts) is NOT covered by the
+project's Apache-2.0 license. It is licensed under:
+
+    Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+    https://creativecommons.org/licenses/by-sa/3.0/
+
+Provenance
+----------
+- Original artwork: "Muscular_system.svg" and "Muscular_system-back.svg"
+  by Termininja, via Wikimedia Commons (CC BY-SA 3.0).
+    https://commons.wikimedia.org/wiki/File:Muscular_system.svg
+    https://commons.wikimedia.org/wiki/File:Muscular_system-back.svg
+- Cropped/packaged into base-body + per-muscle overlay SVGs by the wger project
+  (wger Workout Manager), which is licensed AGPL-3.0.
+    https://github.com/wger-project/wger
+      wger/core/static/images/muscles/
+
+Modifications
+-------------
+The SVG path data was extracted from the wger overlay/base SVGs and transcribed
+into TypeScript (see scripts/extract-wger.js). Group transforms are preserved;
+muscle ids are mapped onto this library's canonical muscle vocabulary. No
+geometry was altered.
+
+Your obligations (CC BY-SA 3.0)
+-------------------------------
+If you redistribute this theme or a derivative:
+  1. Attribute "Termininja / Wikimedia Commons (CC BY-SA 3.0)" and the wger
+     project, and link the license.
+  2. Indicate that changes were made.
+  3. License your adaptations of this art under CC BY-SA 3.0 (or a compatible
+     later/ported license). This obligation is irrevocable and cannot be
+     relicensed, it stays with the art regardless of the rest of the project.
+
+This is why the wger theme ships as an opt-in subpath (body-muscles/themes/wger)
+and is excluded from the permissively-licensed core bundle.
