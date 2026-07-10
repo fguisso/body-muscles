@@ -1,6 +1,6 @@
 {
   "name": "body-muscles",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Interactive SVG body map with 70+ muscles, intensity visualization, and zero dependencies. Works with React, Vue, Svelte, or vanilla JS.",
   "main": "dist/index.js",
   "module": "dist/esm/index.js",
@@ -13,6 +13,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/esm/index.js",
       "require": "./dist/index.js"
+    },
+    "./themes/wger": {
+      "types": "./dist/themes/wger.d.ts",
+      "import": "./dist/esm/themes/wger.js",
+      "require": "./dist/themes/wger.js"
     }
   },
   "sideEffects": false,
@@ -23,10 +28,10 @@
     "NOTICE"
   ],
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && tsc -p tsconfig.build.json --module esnext --outDir dist/esm && node scripts/fix-esm-imports.js && node scripts/build-umd.js",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && tsc -p tsconfig.build.json --module esnext --outDir dist/esm && node scripts/fix-esm-imports.js && node scripts/copy-theme-licenses.js && node scripts/build-umd.js",
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
-    "docs": "rm -rf docs/lib && cp dist/umd/body-muscles.umd.js docs/lib/body-muscles.umd.js && npx serve docs",
-    "docs:build": "rm -rf docs/lib && mkdir -p docs/lib && cp dist/umd/body-muscles.umd.js docs/lib/body-muscles.umd.js",
+    "docs": "npm run docs:build && npx serve docs",
+    "docs:build": "node scripts/build-docs.js",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
